@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Laboratorio 17t</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        padding: 20px;
+      }
+
+      pre {
+        background: #f4f4f4;
+        padding: 10px;
+        border-radius: 6px;
+      }
+    </style>
+  </head> 5
+  <body>
+    <h1>Laboratorio 17</h1>
+    <pre id="salida"></pre>
+
+    <script>
+      const out = document.getElementById("salida");
+
+      function imprimir(msg) {
+        out.textContent += msg + "\n";
+      }
+
+      // 3
+      try {
+        throw new Error("Error provocado");
+      } catch (e) {
+        imprimir(e.message);
+      }
+
+      // 4 
+      try {
+        JSON.parse("{ nombre: Juan }");
+      } catch (e) {
+        imprimir(e.name + ": " + e.message);
+      }
+
+      // 5
+      try {
+        console.log(x);
+      } catch (e) {
+        imprimir("falló");
+      } finally {
+        imprimir("siempre se ejecuta");
+      }
+
+      // 6
+      function validarEdad(edad) {
+        if (typeof edad !== "number" || edad < 0) {
+          throw new Error("Edad inválida");
+        }
+        return "Edad válida";
+      }
+
+      try {
+        validarEdad(-5);
+      } catch (e) {
+        imprimir(e.message);
+      }
+
+      // 7
+      try {
+        let x = null;
+        x.nombre;
+      } catch (e) {
+        if (e instanceof TypeError) {
+          imprimir("Se capturó un TypeError");
+        } else {
+          imprimir("Se capturó otro tipo de error");
+        }
+      }
+
+      // 8
+      function nivel2() {
+        try {
+          console.log(y);
+        } catch (e) {
+          imprimir("Nivel 2 atrapó el error: " + e.message);
+          throw e;
+        }
+      }
+
+      function nivel1() {
+        try {
+          nivel2();
+        } catch (e) {
+          imprimir("Nivel 1 recibió el error: " + e.message);
+          throw e;
+        }
+      }
+
+      try {
+        nivel1();
+      } catch (e) {
+        imprimir("ERROR FINAL capturado en el nivel superior: " + e.message);
+      }
+
+      // 9
+      function cargarMensaje(callback) {
+        setTimeout(() => {
+          callback("Mensaje cargado");
+        }, 1000);
+      }
+
+      cargarMensaje((msg) => imprimir(msg));
+
+      // 10
+      function cargarUsuario(callback) {
+        const tiempo = Math.random() * 700 + 800;
+
+        setTimeout(() => {
+          callback({
+            id: 1,
+            nombre: "Juancito",
+          });
+        }, tiempo);
+      }
+
+      cargarUsuario((u) =>
+        imprimir(`Usuario cargado: ${u.nombre} (ID: ${u.id})`)
+      );
+
+      // 11
+      function dividirAsync(a, b, callback) {
+        setTimeout(() => {
+          if (b === 0) {
+            callback(new Error("No se puede dividir entre cero"), null);
+          } else {
+            callback(null, a / b);
+          }
+        }, 1500);
+      }
+
+      dividirAsync(10, 2, (err, res) => {
+        if (err) {
+          imprimir(err.message);
+        } else {
+          imprimir("Resultado: " + res);
+        }
+      });
+
+      // 12
+      function procesarLista(lista, callback) {
+        let count = 0;
+
+        lista.forEach((num) => {
+          const t = Math.random() * 1000 + 500;
+
+          setTimeout(() => {
+            imprimir(`Procesando ${num}...`);
+            count++;
+
+            if (count === lista.length) {
+              callback("Proceso completado");
+            }
+          }, t);
+        });
+      }
+
+      procesarLista([4, 3, 1], (msg) => imprimir(msg));
+
+      // 13 - 16 
+      function cargarMensajeP() {
+        return new Promise((resolve) => {
+          setTimeout(() => resolve("Mensaje cargado"), 1000);
+        });
+      }
+
+      function cargarUsuarioP() {
+        return new Promise((resolve) => {
+          const t = Math.random() * 700 + 800;
+
+          setTimeout(() => {
+            resolve({
+              id: 1,
+              nombre: "Juancito",
+            });
+          }, t);
+        });
+      }
+
+      function dividirAsyncP(a, b) {
+        return new Promise((resolve, reject) => {
+          setTimeout(() => {
+            if (b === 0) {
+              reject(new Error("No se puede dividir entre cero"));
+            } else {
+              resolve(a / b);
+            }
+          }, 1500);
+        });
+      }
+
+      function procesarListaP(lista) {
+        return new Promise((resolve) => {
+          let c = 0;
+
+          lista.forEach((n) => {
+            const t = Math.random() * 1000 + 500;
+
+            setTimeout(() => {
+              imprimir(`Procesando ${n}...`);
+              c++;
+
+              if (c === lista.length) {
+                resolve("Proceso completado");
+              }
+            }, t);
+          });
+        });
+      }
+
+      cargarMensajeP().then(imprimir);
+
+      cargarUsuarioP().then((u) =>
+        imprimir(`Usuario cargado: ${u.nombre} (ID: ${u.id})`)
+      );
+
+      dividirAsyncP(6, 3).then((r) => imprimir("Resultado: " + r));
+
+      procesarListaP([2, 5, 7]).then(imprimir);
+
+      // 17 - 20 
+      (async () => {
+        imprimir(await cargarMensajeP());
+
+        const u = await cargarUsuarioP();
+        imprimir(`Usuario cargado: ${u.nombre} (ID: ${u.id})`);
+
+        try {
+          const r = await dividirAsyncP(8, 2);
+          imprimir("Resultado: " + r);
+        } catch (e) {
+          imprimir(e.message);
+        }
+
+        imprimir(await procesarListaP([9, 8, 6]));
+      })();
+    </script>
+  </body>
+</html>
+  
